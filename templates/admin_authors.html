@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Authors | Author Studio{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Manage Authors</h1>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Created</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for author in authors %}
+        {% set user = user_map.get(author.id) %}
+        <tr>
+          <td>{{ author.name }}</td>
+          <td>{{ user.email if user else '-' }}</td>
+          <td>{{ user.role if user else '-' }}</td>
+          <td>{{ author.created_at|dateformat }}</td>
+          <td>
+            {% if g.current_user.author_id != author.id %}
+            <form method="post" action="{{ url_for('delete_author', author_id=author.id) }}" onsubmit="return confirm('Delete this author?')">
+              <button type="submit" class="danger-link">Delete</button>
+            </form>
+            {% else %}
+            <span class="muted">Current user</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="muted">No authors available.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

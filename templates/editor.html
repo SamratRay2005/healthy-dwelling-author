@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}{% if article %}Edit{% else %}New{% endif %} Article | Author Studio{% endblock %}
+{% block content %}
+<section class="editor-layout">
+  <article class="card editor-main" data-ai-interval="{{ ai_interval_seconds }}">
+    <h1>{% if article %}Edit Article{% else %}Draft a New Article{% endif %}</h1>
+    <p class="muted">Tip: press <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>S</kbd> to save draft quickly.</p>
+    <form method="post" class="form-grid" id="editor-form" enctype="multipart/form-data">
+      <label>Title
+        <input type="text" name="title" id="title-input" value="{{ article.title if article else '' }}" required>
+      </label>
+      <label>Excerpt
+        <textarea name="excerpt" rows="3">{{ article.excerpt if article else '' }}</textarea>
+      </label>
+      <label>Cover image (Upload or enter URL)
+        <div style="display: flex; gap: 0.5rem;">
+          <input type="file" name="cover_image_file" accept=".png,.jpg,.jpeg,.gif,.webp">
+          <input type="url" name="cover_image_url" value="{{ article.cover_image_url if article else '' }}" placeholder="https://...">
+        </div>
+        {% if article and article.cover_image_url %}
+          <small><a href="{{ article.cover_image_url }}" target="_blank">Current image</a></small>
+        {% endif %}
+      </label>
+      <label>Category
+        <select name="category_id">
+          <option value="">Select category</option>
+          {% for cat in categories %}
+            <option value="{{ cat.id }}" {% if article and article.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Tags (comma separated)
+        <input type="text" name="tags" value="{{ article.tags | map(attribute='name') | join(', ') if article else '' }}" placeholder="focus, cognition, productivity">
+      </label>
+      {% if g.current_user.role == 'admin' %}
+      <label class="checkbox-row">
+        <input type="checkbox" name="is_featured" {% if article and article.is_featured %}checked{% endif %}>
+        Featured article
+      </label>
+      {% endif %}
+      <label>Content (Markdown)
+        <textarea name="content" rows="18" id="content-input" required>{{ article.content if article else '' }}</textarea>
+      </label>
+      <div class="editor-meta" id="editor-meta">
+        <span id="word-count">0 words</span>
+        <span id="char-count">0 chars</span>
+        <span id="read-time">~1 min read</span>
+      </div>
+      <div class="actions">
+        <button type="submit" name="action" value="save_draft">Save Draft</button>
+        <button type="submit" name="action" value="publish">Publish Now</button>
+      </div>
+    </form>
+  </article>
+
+  <aside class="card sidebar-ai" id="ai-panel">
+    <h2>Insights &amp; Preview</h2>
+    <p class="analysis-title">AI Content Analysis</p>
+    <div class="analysis-rings" id="analysis-rings">
+      <div class="ring-card">
+        <div class="ring" data-ring="structure" style="--ring-percent: {{ article.structure_score if article else 0 }}; --ring-color: #b88441;"><span>{{ article.structure_score if article else 0 }}%</span></div>
+        <div>Structure</div>
+      </div>
+      <div class="ring-card">
+        <div class="ring" data-ring="clarity" style="--ring-percent: {{ article.clarity_score if article else 0 }}; --ring-color: #9d6f36;"><span>{{ article.clarity_score if article else 0 }}%</span></div>
+        <div>Clarity</div>
+      </div>
+      <div class="ring-card">
+        <div class="ring" data-ring="conciseness" style="--ring-percent: {{ article.conciseness_score if article else 0 }}; --ring-color: #2d745f;"><span>{{ article.conciseness_score if article else 0 }}%</span></div>
+        <div>Conciseness</div>
+      </div>
+    </div>
+
+    <ul class="analysis-notes styled-suggestions" id="analysis-notes">
+      <li>Start writing to see analysis here.</li>
+    </ul>
+
+    <div style="margin-top: 1.5rem;">
+      <p class="muted" id="ai-status" style="margin-bottom: 0.5rem;">Waiting for input...</p>
+      <ul id="ai-suggestions" class="styled-suggestions">
+        <li>Start writing to get suggestions.</li>
+      </ul>
+    </div>
+
+    <h3>Live Preview</h3>
+    <div class="preview-box">
+      <div id="preview" class="preview-paper"></div>
+    </div>
+  </aside>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="{{ url_for('static', filename='js/editor.js') }}"></script>
+{% endblock %}

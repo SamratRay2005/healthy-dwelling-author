@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Invite Codes | Author Studio{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Signup Invite Codes</h1>
+  <form method="post" class="inline-form">
+    <label>Valid for (hours)
+      <input type="number" name="hours_valid" value="72" min="1" max="720">
+    </label>
+    <button type="submit">Generate New Code</button>
+  </form>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+      <tr>
+        <th>Code</th>
+        <th>Status</th>
+        <th>Expires</th>
+        <th>Used</th>
+        <th>Action</th>
+      </tr>
+      </thead>
+      <tbody>
+      {% for code in codes %}
+        <tr>
+          <td><code>{{ code.code }}</code></td>
+          <td>{% if code.is_active and not code.used_at %}Active{% elif code.used_at %}Used{% else %}Revoked{% endif %}</td>
+          <td>{{ code.expires_at|dateformat }}</td>
+          <td>{{ code.used_at|dateformat }}</td>
+          <td>
+            {% if code.is_active and not code.used_at %}
+            <form method="post" action="{{ url_for('revoke_invite_code', code_id=code.id) }}">
+              <button type="submit" class="danger-link">Revoke</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="muted">No codes generated yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

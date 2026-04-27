@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard | Author Studio{% endblock %}
+{% block content %}
+<section class="stats-grid">
+  <article class="card stat">
+    <h2>{{ total_articles }}</h2>
+    <p>Articles</p>
+  </article>
+  <article class="card stat">
+    <h2>{{ total_authors }}</h2>
+    <p>Authors</p>
+  </article>
+  <article class="card stat">
+    <h2>{{ total_users }}</h2>
+    <p>Portal Users</p>
+  </article>
+</section>
+
+<section class="card">
+  <div class="between">
+    <h1>Recent Work</h1>
+    <a class="button-ghost" href="{{ url_for('create_article') }}">Write New</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Status</th>
+          <th>Updated</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for item in recent_articles %}
+        <tr>
+          <td>{{ item.title }}</td>
+          <td>{% if item.published_at %}Published{% else %}Draft{% endif %}</td>
+          <td>{{ item.updated_at|dateformat }}</td>
+          <td><a href="{{ url_for('edit_article', article_id=item.id) }}">Edit</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="muted">No articles yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

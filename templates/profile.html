@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}My Profile | Author Studio{% endblock %}
+{% block content %}
+<section class="auth-card card">
+  <h1>My Profile</h1>
+  <form method="post" class="form-grid" enctype="multipart/form-data">
+    <label>Name
+      <input type="text" name="name" value="{{ author.name or '' }}" required>
+    </label>
+    <label>Bio
+      <textarea name="bio" rows="3">{{ author.bio or '' }}</textarea>
+    </label>
+    <label>Website URL
+      <input type="url" name="website_url" value="{{ author.website_url or '' }}" placeholder="https://...">
+    </label>
+    <label>Avatar / Profile Image
+      <div style="display: flex; gap: 0.5rem; flex-direction: column;">
+        <input type="file" name="avatar_file" accept=".png,.jpg,.jpeg,.gif,.webp">
+        <input type="url" name="avatar_url" value="{{ author.avatar_url or '' }}" placeholder="Or link a URL (https://...)">
+      </div>
+      {% if author.avatar_url %}
+        <small><a href="{{ author.avatar_url }}" target="_blank">Current image</a></small>
+      {% endif %}
+    </label>
+    <button type="submit" style="margin-top: 1rem;">Update Profile</button>
+  </form>
+</section>
+{% endblock %}

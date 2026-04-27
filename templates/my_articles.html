@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Articles | Author Studio{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="between wrap-gap">
+    <h1>Articles</h1>
+    <a class="button-ghost" href="{{ url_for('create_article') }}">New Article</a>
+  </div>
+  <form method="get" class="search-row">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search title or content">
+    <button type="submit">Search</button>
+  </form>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Status</th>
+          <th>Updated</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for item in articles %}
+        <tr>
+          <td>{{ item.title }}</td>
+          <td>{% if item.published_at %}Published{% else %}Draft{% endif %}</td>
+          <td>{{ item.updated_at|dateformat }}</td>
+          <td class="actions-inline">
+            <a href="{{ url_for('edit_article', article_id=item.id) }}">Edit</a>
+            <form method="post" action="{{ url_for('delete_article', article_id=item.id) }}" onsubmit="return confirm('Delete this article?')">
+              <button type="submit" class="danger-link">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="muted">No articles found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pager">
+    {% if page > 1 %}
+      <a href="{{ url_for('article_list', page=page-1, q=q) }}">Previous</a>
+    {% endif %}
+    <span>Page {{ page }} / {{ pages }}</span>
+    {% if page < pages %}
+      <a href="{{ url_for('article_list', page=page+1, q=q) }}">Next</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
